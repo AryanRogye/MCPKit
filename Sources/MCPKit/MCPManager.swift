@@ -157,7 +157,7 @@ public final class MCPManager {
                         protocolVersion: MCP.Version.supported.contains(params.protocolVersion)
                             ? params.protocolVersion : MCP.Version.latest,
                         capabilities: capabilities,
-                        serverInfo: Server.Info(name: "ComfyPortalMCP", version: "1.0.0")
+                        serverInfo: Server.Info(name: self.serverName, version: self.serverVersion)
                     )
                 }
                 print("Started MCP Server")
@@ -230,7 +230,16 @@ extension MCPManager: Sendable {
             }
 
             if let action = await self.mcpActions[tool.id] {
-                return try await action(params)
+                /// Thrown errors become a normal tool result with `isError: true`,
+                /// so the agent can read the message instead of getting a JSON-RPC failure.
+                do {
+                    return try await action(params)
+                } catch {
+                    return .init(
+                        content: [.text(text: error.localizedDescription, annotations: .none, _meta: .none)],
+                        isError: true
+                    )
+                }
             } else {
                 return .init(
                     content: [.text(text: "Tool Action Not Set By Developer", annotations: .none, _meta: .none)],
