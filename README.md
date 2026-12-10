@@ -3,6 +3,22 @@
 Ok. Have u ever wanted to implement an MCP Server into your app but it got wayyyyyyyy too complicated?
 MCPKit makes this super easy for you. Well...... Kinda.
 
+## Table of Contents
+
+- [The End Result](#the-end-result)
+- [Installation](#installation)
+- [1. Define Your Tools](#1-define-your-tools)
+- [2. Create The Manager](#2-create-the-manager)
+- [3. Write Your Handlers](#3-write-your-handlers)
+- [4. Register Your Actions](#4-register-your-actions)
+- [5. Start the Server](#5-start-the-server)
+- [Settings UI (Optional)](#settings-ui-optional)
+- [Bearer Token](#bearer-token)
+  - [Connecting Your Agent](#connecting-your-agent)
+    - [Codex](#codex)
+    - [Claude Code](#claude-code)
+    - [Antigravity](#antigravity-but-this-isnt-tested-i-dont-have-this)
+
 ## The End Result
 
 the whole "selling point" is that it'll look like this at the end:
