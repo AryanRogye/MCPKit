@@ -44,7 +44,7 @@ mcpManager.startIfEnabled()
 ## Installation
 
 ```swift
-.package(url: "https://github.com/AryanRogye/MCPKit.git", from: "0.1.0")
+.package(url: "https://github.com/AryanRogye/MCPKit.git", from: "0.1.1")
 ```
 
 Or in Xcode: **File → Add Package Dependencies**, paste the URL, and set the dependency rule to **Branch** → `main`.
