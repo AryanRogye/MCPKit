@@ -212,24 +212,24 @@ struct MCPSettings: View {
             editedIP = mcpManager.mcpIP
             editedPort = String(mcpManager.mcpPort)
         }
+    }
 
-        private func saveSettings() {
-            guard let port = Int(editedPort),
-                (1024...65535).contains(port) else {
-                validationError = "Port must be between 1024 and 65535."
-                return
-            }
-
-            guard !editedIP.trimmingCharacters(in: .whitespaces).isEmpty else {
-                validationError = "Host cannot be empty."
-                return
-            }
-
-            validationError = nil
-
-            mcpManager.mcpIP = editedIP
-            mcpManager.mcpPort = port
+    private func saveSettings() {
+        guard let port = Int(editedPort),
+            (1024...65535).contains(port) else {
+            validationError = "Port must be between 1024 and 65535."
+            return
         }
+
+        guard !editedIP.trimmingCharacters(in: .whitespaces).isEmpty else {
+            validationError = "Host cannot be empty."
+            return
+        }
+
+        validationError = nil
+
+        mcpManager.mcpIP = editedIP
+        mcpManager.mcpPort = port
     }
 }
 ```
