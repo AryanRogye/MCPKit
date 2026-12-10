@@ -1,6 +1,6 @@
 //
 //  MCPTokenStore.swift
-//  ComfyPortal
+//  MCPKit
 //
 //  Created by Aryan Rogye on 11/3/26.
 //
@@ -24,10 +24,9 @@ enum MCPTokenError: LocalizedError {
 }
 
 enum MCPTokenStore {
-    private static let service = "ComfyPortal.MCP"
     private static let account = "BearerToken"
 
-    static func generateBearerToken() throws -> String {
+    static func generateBearerToken(service: String) throws -> String {
         var bytes = [UInt8](repeating: 0, count: 32)
 
         let status = SecRandomCopyBytes(
@@ -43,7 +42,7 @@ enum MCPTokenStore {
 
         let token = bytes.map { String(format: "%02x", $0) }.joined()
 
-        let result = MCPTokenStore.save(token)
+        let result = MCPTokenStore.save(token, service: service)
 
         guard result == errSecSuccess else {
             throw MCPTokenError.failedToSaveToken(result)
@@ -52,7 +51,7 @@ enum MCPTokenStore {
         return token
     }
 
-    static func load() -> String? {
+    static func load(service: String) -> String? {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
@@ -71,7 +70,7 @@ enum MCPTokenStore {
     }
 
     @discardableResult
-    static func save(_ token: String) -> OSStatus {
+    static func save(_ token: String, service: String) -> OSStatus {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,

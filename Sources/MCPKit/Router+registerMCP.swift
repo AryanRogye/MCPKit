@@ -1,6 +1,6 @@
 //
 //  Router+registerMCP.swift
-//  ComfyPortal
+//  MCPKit
 //
 //  Created by Aryan Rogye on 11/1/26.
 //

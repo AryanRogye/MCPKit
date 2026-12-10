@@ -1,6 +1,6 @@
 //
 //  MCPManager.swift
-//  ComfyPortal
+//  MCPKit
 //
 //  Created by Aryan Rogye on 11/1/26.
 //
@@ -10,7 +10,6 @@ import MCP
 import Defaults
 import Hummingbird
 import HTTPTypes
-import AppKit
 
 extension Defaults.Keys {
     static let enableMCPServer = Key<Bool>(
@@ -72,6 +71,11 @@ public final class MCPManager {
         }
     }
 
+    let serverName: String
+    let serverVersion: String
+    let instructions: String
+    let bearerKeychainTokenServiceName: String
+
     public var bearerToken: String?
 
     var startServerTask: Task<Void, Never>?
@@ -89,11 +93,19 @@ public final class MCPManager {
         self.mcpActions[id] = action
     }
 
-    var closeTab: ((String) throws -> Void)?
-
-    public init(tools: [Tool.Keys]) {
+    public init(
+        serverName: String,
+        serverVersion: String,
+        instructions: String = "",
+        bearerKeychainTokenServiceName: String,
+        tools: [Tool.Keys]
+    ) {
+        self.serverName = serverName
+        self.serverVersion = serverVersion
+        self.instructions = instructions
+        self.bearerKeychainTokenServiceName = bearerKeychainTokenServiceName
         self.tools = tools
-        self.bearerToken = MCPTokenStore.load()
+        self.bearerToken = MCPTokenStore.load(service: bearerKeychainTokenServiceName)
     }
 
     public func startIfEnabled() {
@@ -125,21 +137,10 @@ public final class MCPManager {
         print("Starting MCP Server")
 
         server = Server(
-            name: "ComfyPortalMCP",
-            version: "1.0.0",
-            instructions: """
-            # ComfyPortalMCP controls the user's browser.
-
-            Open new tabs in the background by default so you don't interrupt the
-            user. Use a foreground tab only if they want to watch or need to sign in.
-
-            Before reading or interacting with a background tab, you MUST call
-            `BeginBackgroundTabWork` on it. Without this, the webview may be throttled
-            or suspended, so pages can load incompletely and actions can fail.
-            """,
+            name: serverName,
+            version: serverVersion,
+            instructions: instructions,
             capabilities: .init(
-                logging: .init(),
-                resources: .init(subscribe: true, listChanged: true),
                 tools: .init(listChanged: true)
             ),
         )
@@ -210,12 +211,12 @@ public final class MCPManager {
     }
 
     private func generateBearerToken() throws -> String {
-        return try MCPTokenStore.generateBearerToken()
+        return try MCPTokenStore.generateBearerToken(service: bearerKeychainTokenServiceName)
     }
 
     public func loadNewBearerToken() {
         do {
-            self.bearerToken = try MCPTokenStore.generateBearerToken()
+            self.bearerToken = try MCPTokenStore.generateBearerToken(service: bearerKeychainTokenServiceName)
             self.bearerError = nil
         } catch {
             self.bearerError = error.localizedDescription

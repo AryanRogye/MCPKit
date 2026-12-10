@@ -11,6 +11,9 @@ the whole "selling point" is that it'll look like this at the end:
 import MCPKit
 
 let mcpManager = MCPManager(
+    serverName: "YourAppMCP",
+    serverVersion: "1.0.0",
+    bearerKeychainTokenServiceName: "com.yourcompany.YourApp.MCP",
     tools: [.focusTab, .typeIntoElement, .listTabs]
 )
 
@@ -83,6 +86,14 @@ import MCPKit
 class AppDelegate: NSObject, NSApplicationDelegate {
 
     public lazy var mcpManager = MCPManager(
+        serverName: "YourAppMCP",
+        serverVersion: "1.0.0",
+        instructions: """
+        # YourAppMCP controls YourApp.
+
+        Call `ListTabs` first to get tab IDs before using other tools.
+        """,
+        bearerKeychainTokenServiceName: "com.yourcompany.YourApp.MCP",
         tools: [
             .focusTab, .typeIntoElement, .listTabs
         ]
@@ -90,6 +101,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
 }
 ```
+
+- `serverName` / `serverVersion`: what the agent sees your server as.
+- `instructions` (optional): tips the agent reads when it connects, like which tool to call first.
+- `bearerKeychainTokenServiceName`: the keychain service your bearer token is saved under. Make it unique to your app (your bundle ID works great) so it doesn't clash with other apps using MCPKit.
 
 ## 3. Write Your Handlers
 
@@ -232,7 +247,7 @@ struct MCPSettings: View {
                 TextField(
                     "Port:",
                     text: $editedPort,
-                    prompt: Text("1080")
+                    prompt: Text("8080")
                 )
                 .textFieldStyle(.roundedBorder)
 
@@ -312,7 +327,7 @@ http_headers = { Authorization = "Bearer MCPManager.bearerToken" }
 
 ```json
 "mcpServers": {
-    "ComfyPortalMCP": {
+    "YourAppName": {
         "url": "http://MCPManager.ip:MCPManager.port/mcp",
         "headers": {
             "Authorization": "Bearer MCPManager.bearerToken"
